@@ -1,0 +1,130 @@
+{% comment %}
+  YOUJIA FLAVORS — STICKY CATEGORY NAV
+  File: sections/youjia-cat-nav.liquid
+{% endcomment %}
+
+<nav class="yj-cat-nav" id="yj-cat-nav" aria-label="Product categories">
+  {% for block in section.blocks %}
+    <a href="#{{ block.settings.anchor_id }}"
+       class="yj-cat-nav__link"
+       data-anchor="{{ block.settings.anchor_id }}"
+       {{ block.shopify_attributes }}>
+      {{ block.settings.label }}
+    </a>
+  {% endfor %}
+</nav>
+
+<script>
+// Highlight active tab based on scroll position
+(function () {
+  const nav    = document.getElementById('yj-cat-nav')position: sticky;
+  top: 72px;
+  z-index: 90;
+  background: #FFD000;
+  border-bottom: 3px solid #E99800;
+  padding: 0 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+;
+  const links  = nav ? nav.querySelectorAll('.yj-cat-nav__link')font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.18em;
+  color: rgba(26, 58, 42, 0.6);
+  text-decoration: none;
+  padding: 18px 0;
+  flex: 1;
+  text-align: center;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+  margin-bottom: -3px;
+}
+
+.yj-cat-nav__link:hover,
+.yj-cat-nav__link.is-active {
+  color: #1A3A2A;
+  border-bottom-color: #1A3A2A;
+}
+
+.yj-cat-nav__link:hover,
+.yj-cat-nav__link.is-active {
+  color: #1A3A2A;
+  border-bottom-color: #1A3A2A;
+} : [];
+  const offset = 160;
+
+  function getTargets() {
+    return Array.from(links).map(link => {
+      const id = link.dataset.anchor;
+      return { link, el: document.getElementById(id) };
+    }).filter(t => t.el);
+  }
+
+  function onScroll() {
+    const targets = getTargets();
+    let active = targets[0];
+    targets.forEach(t => {
+      if (window.scrollY + offset >= t.el.offsetTop) active = t;
+    });
+    links.forEach(l => l.classList.remove('is-active'));
+    if (active) active.link.classList.add('is-active');
+  }
+
+  // Smooth scroll for anchor links
+  links.forEach(link => {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.getElementById(this.dataset.anchor);
+      if (target) {
+        const top = target.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Youjia Category Nav",
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Category Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Tab Label",
+          "default": "Sauces 🔥"
+        },
+        {
+          "type": "text",
+          "id": "anchor_id",
+          "label": "Anchor ID (matches section heading ID below)",
+          "default": "sauces",
+          "info": "This must match the ID of the heading section on the page. Use lowercase, no spaces (e.g. 'sauces', 'noodles', 'pantry')."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Youjia Category Nav",
+      "blocks": [
+        { "type": "tab", "settings": { "label": "Sauces 🔥", "anchor_id": "sauces" } },
+        { "type": "tab", "settings": { "label": "Noodles 🍜", "anchor_id": "noodles" } },
+        { "type": "tab", "settings": { "label": "Pantry 🌶️", "anchor_id": "pantry" } },
+        { "type": "tab", "settings": { "label": "Gift Sets 🎁", "anchor_id": "gift-sets" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

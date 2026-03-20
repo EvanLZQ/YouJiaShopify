@@ -1,0 +1,322 @@
+{% doc %}
+  @prompt
+    scrolling bar, announcement, make it full to the edge of the page
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% comment %} Collect non-empty messages into an array {% endcomment %}
+{% liquid
+  assign messages = '' | split: ','
+  assign links_arr = '' | split: ','
+
+  if block.settings.announcement_text != blank
+    assign messages = messages | append: block.settings.announcement_text | append: '|||' | split: '|||'
+    assign links_arr = links_arr | append: block.settings.link_1 | append: '|||' | split: '|||'
+  endif
+  if block.settings.announcement_text_2 != blank
+    assign messages = messages | append: block.settings.announcement_text_2 | append: '|||' | split: '|||'
+    assign links_arr = links_arr | append: block.settings.link_2 | append: '|||' | split: '|||'
+  endif
+  if block.settings.announcement_text_3 != blank
+    assign messages = messages | append: block.settings.announcement_text_3 | append: '|||' | split: '|||'
+    assign links_arr = links_arr | append: block.settings.link_3 | append: '|||' | split: '|||'
+  endif
+  if block.settings.announcement_text_4 != blank
+    assign messages = messages | append: block.settings.announcement_text_4 | append: '|||' | split: '|||'
+    assign links_arr = links_arr | append: block.settings.link_4 | append: '|||' | split: '|||'
+  endif
+
+  assign msg_count = messages.size
+%}
+
+{% style %}
+  .ai-scrolling-announcement-{{ ai_gen_id }} {
+    display: block;
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    overflow: hidden;
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.padding }}px 0;
+  }
+
+  .ai-scrolling-announcement-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    width: max-content;
+    animation: ai-scroll-{{ ai_gen_id }} {{ block.settings.scroll_speed }}s linear infinite;
+  }
+
+  .ai-scrolling-announcement-content-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: {{ block.settings.spacing }}px;
+    white-space: nowrap;
+    padding: 0 {{ block.settings.spacing | divided_by: 2 }}px;
+  }
+
+  .ai-scrolling-announcement-item-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: {{ block.settings.icon_spacing }}px;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.font_size }}px;
+    font-weight: {{ block.settings.font_weight }};
+    text-transform: {{ block.settings.text_transform }};
+    letter-spacing: 0.05em;
+  }
+
+  .ai-scrolling-announcement-item-{{ ai_gen_id }} a {
+    color: {{ block.settings.text_color }};
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .ai-scrolling-announcement-separator-{{ ai_gen_id }} {
+    color: {{ block.settings.separator_color }};
+    font-size: {{ block.settings.font_size }}px;
+    font-weight: {{ block.settings.font_weight }};
+  }
+
+  @keyframes ai-scroll-{{ ai_gen_id }} {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  {% if block.settings.pause_on_hover %}
+    .ai-scrolling-announcement-wrapper-{{ ai_gen_id }}:hover {
+      animation-play-state: paused;
+    }
+  {% endif %}
+
+  @media screen and (max-width: 749px) {
+    .ai-scrolling-announcement-item-{{ ai_gen_id }} {
+      font-size: {{ block.settings.font_size | times: 0.85 }}px;
+    }
+  }
+{% endstyle %}
+
+{% comment %} Render a single set of messages (used twice for seamless loop) {% endcomment %}
+{% capture message_set %}
+  {% for i in (1..5) %}
+    {% for msg in messages %}
+      {% assign msg_index = forloop.index0 %}
+      <div class="ai-scrolling-announcement-item-{{ ai_gen_id }}">
+        <span>{{ msg }}</span>
+      </div>
+      <span class="ai-scrolling-announcement-separator-{{ ai_gen_id }}">{{ block.settings.separator }}</span>
+    {% endfor %}
+  {% endfor %}
+{% endcapture %}
+
+<div class="ai-scrolling-announcement-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-scrolling-announcement-wrapper-{{ ai_gen_id }}">
+    <div class="ai-scrolling-announcement-content-{{ ai_gen_id }}">
+      {{ message_set }}
+    </div>
+    <div class="ai-scrolling-announcement-content-{{ ai_gen_id }}" aria-hidden="true">
+      {{ message_set }}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Scrolling announcement",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Messages"
+    },
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Message 1",
+      "default": "Free shipping on orders over $50"
+    },
+    {
+      "type": "url",
+      "id": "link_1",
+      "label": "Link 1"
+    },
+    {
+      "type": "text",
+      "id": "announcement_text_2",
+      "label": "Message 2"
+    },
+    {
+      "type": "url",
+      "id": "link_2",
+      "label": "Link 2"
+    },
+    {
+      "type": "text",
+      "id": "announcement_text_3",
+      "label": "Message 3"
+    },
+    {
+      "type": "url",
+      "id": "link_3",
+      "label": "Link 3"
+    },
+    {
+      "type": "text",
+      "id": "announcement_text_4",
+      "label": "Message 4"
+    },
+    {
+      "type": "url",
+      "id": "link_4",
+      "label": "Link 4"
+    },
+    {
+      "type": "header",
+      "content": "Separator"
+    },
+    {
+      "type": "text",
+      "id": "separator",
+      "label": "Separator",
+      "default": "•"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#F5DC05"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "separator_color",
+      "label": "Separator color",
+      "default": "#A42325"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi-bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra-bold"
+        }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text case",
+      "options": [
+        {
+          "value": "none",
+          "label": "Default"
+        },
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Padding",
+      "min": 4,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed",
+      "label": "Scroll speed",
+      "min": 10,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "spacing",
+      "label": "Item spacing",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "icon_spacing",
+      "label": "Icon spacing (unused, kept for compat)",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Scrolling announcement"
+    }
+  ]
+}
+{% endschema %}

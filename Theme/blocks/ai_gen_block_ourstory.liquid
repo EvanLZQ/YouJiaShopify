@@ -1,0 +1,347 @@
+{% doc %}
+  @prompt
+    "Our Story" section: large bold title + body text + CTA button on the left,
+    big rounded-corner image on the right. Full-width colored background.
+    Matches Fly By Jing "Hey, Jīng Here" layout.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .yj-story-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: {{ block.settings.gap }}px;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    max-height: 700px;
+    margin: 0 auto;
+    padding: {{ block.settings.section_padding }}px {{ block.settings.horizontal_padding }}px;
+    box-sizing: border-box;
+  }
+
+  .yj-story__text-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding-right: 20px;
+  }
+
+  .yj-story__title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    font-weight: 900;
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: {{ block.settings.title_color }};
+    margin: 0;
+  }
+
+  .yj-story__body-{{ ai_gen_id }} {
+    font-size: {{ block.settings.body_size }}px;
+    line-height: 1.6;
+    color: {{ block.settings.body_color }};
+    margin: 0;
+    max-width: 520px;
+  }
+
+  .yj-story__cta-{{ ai_gen_id }} {
+    display: inline-block;
+    padding: {{ block.settings.button_padding_y }}px {{ block.settings.button_padding_x }}px;
+    font-size: {{ block.settings.button_font_size }}px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    color: {{ block.settings.button_text_color }};
+    background: {{ block.settings.button_background }};
+    border-radius: {{ block.settings.button_border_radius }}px;
+    transition: opacity 0.25s ease;
+  }
+
+  .yj-story__cta-{{ ai_gen_id }}:hover {
+    opacity: 0.85;
+  }
+
+  .yj-story__img-wrap-{{ ai_gen_id }} {
+    width: 100%;
+    max-height: 580px;
+    overflow: hidden;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .yj-story__img-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .yj-story__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 580px;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .yj-story__placeholder-{{ ai_gen_id }} svg {
+    width: 40%;
+    height: 40%;
+    opacity: 0.3;
+  }
+
+  @media screen and (max-width: 749px) {
+    .yj-story-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+      padding: {{ block.settings.section_padding | times: 0.6 | round }}px 20px;
+      gap: {{ block.settings.gap | times: 0.6 | round }}px;
+    }
+
+    .yj-story__text-{{ ai_gen_id }} {
+      padding-right: 0;
+      align-items: center;
+      text-align: center;
+    }
+
+    .yj-story__title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 0.6 | round }}px;
+    }
+
+    .yj-story__body-{{ ai_gen_id }} {
+      font-size: {{ block.settings.body_size | times: 0.9 | round }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="yj-story-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="yj-story__text-{{ ai_gen_id }}">
+    <h2 class="yj-story__title-{{ ai_gen_id }}">
+      {{ block.settings.title }}
+    </h2>
+
+    <p class="yj-story__body-{{ ai_gen_id }}">
+      {{ block.settings.body_text }}
+    </p>
+
+    {% if block.settings.button_label != blank %}
+      <a
+        href="{{ block.settings.button_link }}"
+        class="yj-story__cta-{{ ai_gen_id }}"
+      >
+        {{ block.settings.button_label }}
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="yj-story__img-wrap-{{ ai_gen_id }}">
+    {% if block.settings.image != blank %}
+      <img
+        src="{{ block.settings.image | image_url: width: 1000 }}"
+        alt="{{ block.settings.image.alt | default: block.settings.title | escape }}"
+        class="yj-story__img-{{ ai_gen_id }}"
+        loading="lazy"
+        width="1000"
+        height="{{ 1000 | divided_by: block.settings.image.aspect_ratio | round }}"
+      >
+    {% else %}
+      <div class="yj-story__placeholder-{{ ai_gen_id }}">
+        {{ 'lifestyle-1' | placeholder_svg_tag }}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Our Story",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "A Family Tradition of Bold, Fresh Flavor"
+    },
+    {
+      "type": "textarea",
+      "id": "body_text",
+      "label": "Body text",
+      "default": "Food has the power to connect generations. Whether it's learning family recipes or the intense memories triggered by the flavors and aromas of our childhood."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "OUR STORY"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#E84887"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "button_padding_x",
+      "label": "Button horizontal padding",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 35
+    },
+    {
+      "type": "range",
+      "id": "button_padding_y",
+      "label": "Button vertical padding",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Button font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 28,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body text size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Body text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap between text and image",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Vertical padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "horizontal_padding",
+      "label": "Horizontal padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Our Story"
+    }
+  ]
+}
+{% endschema %}

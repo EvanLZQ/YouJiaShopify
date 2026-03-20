@@ -1,0 +1,156 @@
+{% comment %}
+  Looping Marquee Text Section
+  Add to: Shopify Admin → Online Store → Themes → Edit Code → Sections → Add new section
+  Save as: marquee-text-section.liquid
+  Then add to a template via: Customize → Add section → Marquee Text
+{% endcomment %}
+
+<style>
+  .marquee-section {
+    background-color: {{ section.settings.background_color }};
+    width: 100%;
+    overflow: hidden;
+    padding: {{ section.settings.padding_vertical }}px 0;
+    position: relative;
+    box-sizing: border-box;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll {{ section.settings.speed }}s linear infinite;
+  }
+
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  .marquee-item {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    font-family: 'Times New Roman', Times, serif;
+    font-style: italic;
+    font-size: {{ section.settings.font_size }}px;
+    color: {{ section.settings.text_color }};
+    padding: 0 {{ section.settings.item_spacing }}px;
+    letter-spacing: 0.02em;
+  }
+
+  .marquee-divider {
+    display: inline-block;
+    margin: 0 {{ section.settings.item_spacing | divided_by: 2 }}px;
+    color: {{ section.settings.text_color }};
+    opacity: 0.5;
+    font-family: 'Times New Roman', Times, serif;
+    font-style: normal;
+  }
+
+  @keyframes marquee-scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>
+
+<div class="marquee-section" aria-label="Announcement banner">
+  <div class="marquee-track">
+    {% comment %} Render items twice for seamless looping {% endcomment %}
+    {% for i in (1..2) %}
+      {% for block in section.blocks %}
+        <span class="marquee-item" {{ block.shopify_attributes }}>
+          {{ block.settings.text }}
+        </span>
+        <span class="marquee-divider" aria-hidden="true">{{ section.settings.divider }}</span>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Marquee Text",
+  "tag": "section",
+  "class": "marquee-section-wrapper",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#C45C1A"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#2D2D2D"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size (px)",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Scroll speed (seconds — lower = faster)",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical",
+      "label": "Section height (top/bottom padding px)",
+      "min": 8,
+      "max": 60,
+      "step": 2,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "item_spacing",
+      "label": "Spacing between items (px)",
+      "min": 20,
+      "max": 120,
+      "step": 10,
+      "default": 60
+    },
+    {
+      "type": "text",
+      "id": "divider",
+      "label": "Divider character between items",
+      "default": "✦"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text_item",
+      "name": "Text item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Free shipping on orders over $50"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Marquee Text",
+      "blocks": [
+        { "type": "text_item", "settings": { "text": "Free shipping on orders over $50" } },
+        { "type": "text_item", "settings": { "text": "Freshly roasted every week" } },
+        { "type": "text_item", "settings": { "text": "100% natural ingredients" } },
+        { "type": "text_item", "settings": { "text": "Order by Thursday for weekend delivery" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

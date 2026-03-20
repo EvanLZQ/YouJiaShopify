@@ -1,0 +1,401 @@
+{% doc %}
+  @prompt
+    Recipes section: "RECIPES" heading, 4 selected blog articles in a grid row,
+    each with a rounded image and bold uppercase title below.
+    "VIEW ALL RECIPES" CTA button centered at bottom.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .yj-recipes-{{ ai_gen_id }} {
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: {{ block.settings.section_padding }}px {{ block.settings.horizontal_padding }}px;
+    text-align: center;
+  }
+
+  .yj-recipes__heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size }}px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: {{ block.settings.heading_color }};
+    margin: 0 0 {{ block.settings.heading_spacing }}px 0;
+    line-height: 1.1;
+  }
+
+  .yj-recipes__grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: {{ block.settings.gap }}px;
+  }
+
+  .yj-recipes__card-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .yj-recipes__img-wrap-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .yj-recipes__img-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+
+  .yj-recipes__card-{{ ai_gen_id }}:hover .yj-recipes__img-{{ ai_gen_id }} {
+    transform: scale(1.03);
+  }
+
+  .yj-recipes__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .yj-recipes__placeholder-{{ ai_gen_id }} svg {
+    width: 40%;
+    height: 40%;
+    opacity: 0.3;
+  }
+
+  .yj-recipes__title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: {{ block.settings.title_color }};
+    margin: {{ block.settings.title_spacing }}px 0 0 0;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .yj-recipes__cta-{{ ai_gen_id }} {
+    display: inline-block;
+    margin-top: {{ block.settings.button_spacing }}px;
+    padding: {{ block.settings.button_padding_y }}px {{ block.settings.button_padding_x }}px;
+    font-size: {{ block.settings.button_font_size }}px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    color: {{ block.settings.button_text_color }};
+    background: {{ block.settings.button_background }};
+    border-radius: {{ block.settings.button_border_radius }}px;
+    transition: opacity 0.25s ease;
+  }
+
+  .yj-recipes__cta-{{ ai_gen_id }}:hover {
+    opacity: 0.85;
+  }
+
+  @media screen and (max-width: 749px) {
+    .yj-recipes__grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat(2, 1fr);
+      gap: {{ block.settings.gap | times: 0.6 | round }}px;
+    }
+
+    .yj-recipes__heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.heading_size | times: 0.6 | round }}px;
+    }
+
+    .yj-recipes__title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 0.8 | round }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="yj-recipes-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.heading != blank %}
+    <h2 class="yj-recipes__heading-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+  {% endif %}
+
+  <div class="yj-recipes__grid-{{ ai_gen_id }}">
+    {% for i in (1..4) %}
+      {% liquid
+        assign article_key = 'article_' | append: i
+        assign article = block.settings[article_key]
+      %}
+
+      <a
+        href="{% if article != blank %}{{ article.url }}{% else %}#{% endif %}"
+        class="yj-recipes__card-{{ ai_gen_id }}"
+      >
+        <div class="yj-recipes__img-wrap-{{ ai_gen_id }}">
+          {% if article != blank and article.image %}
+            <img
+              src="{{ article.image | image_url: width: 600 }}"
+              alt="{{ article.image.alt | default: article.title | escape }}"
+              class="yj-recipes__img-{{ ai_gen_id }}"
+              loading="lazy"
+              width="600"
+              height="600"
+            >
+          {% else %}
+            <div class="yj-recipes__placeholder-{{ ai_gen_id }}">
+              {{ 'product-1' | placeholder_svg_tag }}
+            </div>
+          {% endif %}
+        </div>
+
+        <h3 class="yj-recipes__title-{{ ai_gen_id }}">
+          {% if article != blank %}
+            {{ article.title }}
+          {% else %}
+            Recipe {{ i }}
+          {% endif %}
+        </h3>
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if block.settings.button_label != blank %}
+    <a
+      href="{{ block.settings.button_link }}"
+      class="yj-recipes__cta-{{ ai_gen_id }}"
+    >
+      {{ block.settings.button_label }}
+    </a>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Recipes grid",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Recipes"
+    },
+    {
+      "type": "article",
+      "id": "article_1",
+      "label": "Recipe 1"
+    },
+    {
+      "type": "article",
+      "id": "article_2",
+      "label": "Recipe 2"
+    },
+    {
+      "type": "article",
+      "id": "article_3",
+      "label": "Recipe 3"
+    },
+    {
+      "type": "article",
+      "id": "article_4",
+      "label": "Recipe 4"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "VIEW ALL RECIPES"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#0b6b3a"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Button border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "button_padding_x",
+      "label": "Button horizontal padding",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 35
+    },
+    {
+      "type": "range",
+      "id": "button_padding_y",
+      "label": "Button vertical padding",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Button font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_spacing",
+      "label": "Space above button",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 28,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "label": "Space below heading",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Recipe title size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Recipe title color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "title_spacing",
+      "label": "Space above title",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap between cards",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Vertical padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "horizontal_padding",
+      "label": "Horizontal padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Recipes grid"
+    }
+  ]
+}
+{% endschema %}
